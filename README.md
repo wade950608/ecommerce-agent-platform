@@ -1,6 +1,6 @@
 # 晨星生活電商｜可自我改進 AI 客服營運平台
 
-《設計機器學習平台與系統架構》期末專案（路線 A）——以電商客服營運為情境，整合**自建 Agent Loop（步數上限 + HITL 人工確認）**、**自建 MCP Server（訂單 / 退款 / 工單）**、**Qdrant 混合檢索 RAG（附引用來源）**、**10 題黃金評估與一次自我改進（v1 → v2）**，並支援 `docker compose up` 一行啟動與 GitHub Actions CI 自動測試。
+以電商客服營運為情境的可自我改進企業 AI Agent 平台，整合**自建 Agent Loop（步數上限 + HITL 人工確認）**、**自建 MCP Server（訂單 / 退款 / 工單）**、**Qdrant 混合檢索 RAG（附引用來源）**、**10 題黃金評估與自我改進迴圈（v1 → v2）**，並支援 `docker compose up` 一行啟動與 GitHub Actions CI 自動測試。
 
 ---
 
@@ -71,20 +71,19 @@ uv run python -m evals.run_eval --profile openai
 
 ---
 
-## 3. 路線 A 評分標準對照表（S1–S6，共 50 分）
+## 3. 核心功能與模組總覽
 
-| 代碼 | 評分項目（配分） | 本專案實作內容 | 對應檔案 |
-| --- | --- | --- | --- |
-| **S1** | Agent 與工具（12 分） | 自建 Agent Loop，具 `max_steps=6` 步數上限、`deny → ask → allow` 權限引擎與 HITL 暫停/續跑；提供 5 個工具（其中 4 個透過自建 Streamable HTTP MCP Server 動態載入），寫入型高風險工具（`mcp__create_refund_request`、`mcp__create_support_ticket`）強制要求人工確認 | [`agent/loop.py`](agent/loop.py)、[`agent/policy.py`](agent/policy.py)、[`agent/mcp_client.py`](agent/mcp_client.py)、[`mcp_servers/orders_server.py`](mcp_servers/orders_server.py) |
-| **S2** | RAG 與小型評估（8 分） | Qdrant 混合檢索（Dense + 中文 Bigram Sparse IDF + RRF）索引 3 份電商政策文件，回答附 `[1][2]` 引用來源與原文摘要；建立 10 題評估集自動計算檢索命中率、正確率與忠實度 | [`rag/store.py`](rag/store.py)、[`rag/chunking.py`](rag/chunking.py)、[`data/docs/`](data/docs/)、[`evals/cases.jsonl`](evals/cases.jsonl)、[`evals/run_eval.py`](evals/run_eval.py) |
-| **S3** | 一次自我改進（8 分） | 比較 `prompts/v1.txt`（基準版）與 `prompts/v2.txt`（改進版規則）：記錄失敗案例 → 歸因並補齊引用、拒答與先查訂單再退貨規則 → 重跑同一份 10 題評估並輸出前後數字對照表 | [`prompts/v1.txt`](prompts/v1.txt)、[`prompts/v2.txt`](prompts/v2.txt)、[`evals/reports/before_after.md`](evals/reports/before_after.md) |
-| **S4** | 容器化與 CI（8 分） | Multi-stage 非 root `Dockerfile` + `compose.yaml` 一行啟動整套服務；GitHub Actions 自動執行 `ruff check` 與 `pytest`（14 項測試，涵蓋步數上限、HITL、FastAPI、MCP 與 RAG）且綠燈通過 | [`Dockerfile`](Dockerfile)、[`compose.yaml`](compose.yaml)、[`.github/workflows/ci.yml`](.github/workflows/ci.yml)、[`tests/`](tests/) |
-| **S5** | 文件（4 分） | 本份 `README.md` 含啟動步驟、Mermaid 架構圖、S1–S6 對照表；另附獨立一頁治理說明，詳述工具權限、主要風險與稽核紀錄 | [`README.md`](README.md)、[`docs/GOVERNANCE.md`](docs/GOVERNANCE.md) |
-| **S6** | 發表（10 分） | 提供 10 分鐘現場 / 錄影通用 Demo 腳本、網頁一鍵測試情境與 Q&A 預備清單 | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)、[`web/index.html`](web/index.html) |
+| 模組 | 功能說明 | 對應檔案 |
+| --- | --- | --- |
+| **Agent Loop 與權限治理** | 自建 Agent Loop，具 `max_steps=6` 步數上限、`deny → ask → allow` 權限引擎與 HITL 暫停/續跑；提供 5 個工具（其中 4 個透過自建 Streamable HTTP MCP Server 動態載入），寫入型高風險工具（`mcp__create_refund_request`、`mcp__create_support_ticket`）強制要求人工確認 | [`agent/loop.py`](agent/loop.py)、[`agent/policy.py`](agent/policy.py)、[`agent/mcp_client.py`](agent/mcp_client.py)、[`mcp_servers/orders_server.py`](mcp_servers/orders_server.py) |
+| **混合檢索 RAG 與評估** | Qdrant 混合檢索（Dense + 中文 Bigram Sparse IDF + RRF）索引 3 份電商政策文件，回答附 `[1][2]` 引用來源與原文摘要；建立 10 題黃金評估集自動計算檢索命中率、正確率與忠實度 | [`rag/store.py`](rag/store.py)、[`rag/chunking.py`](rag/chunking.py)、[`data/docs/`](data/docs/)、[`evals/cases.jsonl`](evals/cases.jsonl)、[`evals/run_eval.py`](evals/run_eval.py) |
+| **自我改進流程（v1 → v2）** | 比較 `prompts/v1.txt`（基準版）與 `prompts/v2.txt`（改進版規則）＋ Harness 完成前驗證回饋層：記錄失敗案例 → 歸因修正 → 重跑同一份 10 題評估並輸出前後數字對照表 | [`prompts/v1.txt`](prompts/v1.txt)、[`prompts/v2.txt`](prompts/v2.txt)、[`evals/reports/before_after.md`](evals/reports/before_after.md) |
+| **容器化與自動化 CI** | Multi-stage 非 root `Dockerfile` + `compose.yaml` 一行啟動整套服務；GitHub Actions 自動執行 `ruff check` 與 `pytest`（14 項測試，涵蓋步數上限、HITL、FastAPI、MCP 與 RAG） | [`Dockerfile`](Dockerfile)、[`compose.yaml`](compose.yaml)、[`.github/workflows/ci.yml`](.github/workflows/ci.yml)、[`tests/`](tests/) |
+| **互動 Demo 與治理文件** | 提供 Web 互動測試介面、完整架構說明、一頁治理文件（權限、風險與稽核紀錄）與 Demo 流程指南 | [`web/index.html`](web/index.html)、[`docs/GOVERNANCE.md`](docs/GOVERNANCE.md)、[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 
 ---
 
-## 4. 自我改進成果摘要（S3 實測數據）
+## 4. 自我改進成果摘要（實測數據）
 
 以下為使用本地模型 **`qwen3:1.7b`** 在同一份 10 題評估集（`evals/cases.jsonl`）上實測的改進前後對照：
 

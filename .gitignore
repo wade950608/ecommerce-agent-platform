@@ -12,6 +12,9 @@ data/*.db
 data/*.sqlite*
 .cache/
 
+# Local-only notes
+docs/LOCAL_RUBRIC_CHECKLIST.md
+
 # OS & Editor
 .DS_Store
 Thumbs.db
