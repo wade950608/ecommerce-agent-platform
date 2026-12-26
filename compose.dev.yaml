@@ -1,0 +1,11 @@
+# Development override: expose Qdrant, MCP, and Ollama on 127.0.0.1 only for local evals & debugging
+services:
+  qdrant:
+    ports:
+      - "127.0.0.1:6333:6333"
+  mcp-orders:
+    ports:
+      - "127.0.0.1:8001:8001"
+  ollama:
+    ports:
+      - "127.0.0.1:11434:11434"

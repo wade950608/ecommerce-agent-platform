@@ -1,0 +1,97 @@
+name: ecommerce-agent-platform
+
+services:
+  web:
+    build: ./web
+    image: ecommerce-agent-web:0.1.0
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [frontend]
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: ecommerce-agent-api:0.1.0
+    environment:
+      LLM_PROFILE: ${LLM_PROFILE:-local}
+      LOCAL_BASE_URL: ${LOCAL_BASE_URL:-http://ollama:11434/v1}
+      LOCAL_MODEL: ${LOCAL_MODEL:-qwen3:1.7b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local_hash}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+      QDRANT_URL: http://qdrant:6333
+      MCP_ORDERS_URL: http://mcp-orders:8001/mcp
+      MCP_TOKEN: ${MCP_TOKEN:-dev-mcp-token-change-me}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v2}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-6}
+    volumes:
+      - agent_logs:/app/logs
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      mcp-orders:
+        condition: service_healthy
+    networks: [frontend, backend, mcp, ai]
+    restart: unless-stopped
+
+  mcp-orders:
+    build: .
+    image: ecommerce-agent-api:0.1.0
+    command: ["python", "-m", "mcp_servers.orders_server"]
+    environment:
+      ORDERS_DB_PATH: /data/orders.db
+      MCP_ORDERS_PORT: "8001"
+      MCP_TOKEN: ${MCP_TOKEN:-dev-mcp-token-change-me}
+    volumes:
+      - orders_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [mcp]
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.2
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", ":> /dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [backend]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [ai]
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+    internal: true
+  mcp:
+    internal: true
+  ai:
+
+volumes:
+  qdrant_data:
+  orders_data:
+  agent_logs:
+  ollama:

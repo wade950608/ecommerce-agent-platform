@@ -1,0 +1,196 @@
+{
+  "summary": {
+    "total": 10,
+    "passed": 6,
+    "pass_rate": 0.6,
+    "retrieval_hit_avg": 1.0,
+    "fact_accuracy_avg": 0.75,
+    "citation_faithfulness_avg": 0.85,
+    "tool_compliance_avg": 0.8
+  },
+  "results": [
+    {
+      "id": "e01",
+      "category": "rag_policy",
+      "question": "信用卡刷卡退貨後，退款大概需要幾個工作天？",
+      "status": "done",
+      "steps": 2,
+      "tools_called": [
+        "search_policy"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 0.5,
+      "tool_compliance": 1.0,
+      "passed": false,
+      "failure_reasons": [
+        "已檢索文件但回答中未標註 [編號] 引用來源"
+      ],
+      "answer_preview": "信用卡刷退後，退款通常需要 **7 至 10 個工作天** 退回原刷卡帳戶，實際入帳日依發卡銀行帳單週期而定。  若訂單尚未到貨（運送中），無法直接辦理「已到貨退貨退款」，請協助顧客先查詢物流進度，若需攔截包裹或反映物流延誤，請開立「物流異"
+    },
+    {
+      "id": "e02",
+      "category": "rag_policy",
+      "question": "台灣本島購物滿多少錢可以免運？未滿時宅配和超商取貨運費各是多少？",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [
+        "search_policy"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "已檢索到官方文件，並在引用政策事實的句子後補上對應的引用編號，以下是修正後的回答：  台灣本島購物滿 **NT$999** 可享免運，未滿時：  - **宅配運費：NT$100** [1]   - **超商取貨（7-11 / 全家）運費：N"
+    },
+    {
+      "id": "e03",
+      "category": "rag_policy",
+      "question": "平日幾點以前付款可以當日出貨？本島宅配出貨後大概幾天到？",
+      "status": "done",
+      "steps": 2,
+      "tools_called": [
+        "search_policy"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "根據官方政策，以下是您問題的回應：  1. **平日幾點以前付款可以當日出貨？**      - 週一至週五 **下午 15:00 前**完成付款之現貨訂單，將於當日安排出貨；15:00 後與例假日訂單於次一工作日出貨 [1]。  2. *"
+    },
+    {
+      "id": "e04",
+      "category": "rag_policy",
+      "question": "金卡會員消費回饋幾趴點數？單筆結帳最高可以用點數折抵多少比例？",
+      "status": "done",
+      "steps": 2,
+      "tools_called": [
+        "search_policy",
+        "mcp__get_order"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 0.5,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": false,
+      "failure_reasons": [
+        "回答缺少關鍵事實：3%"
+      ],
+      "answer_preview": "根據查詢到的訂單資訊，以下是相關處理建議：  1. **訂單狀態**：      - 訂單編號：ORD-1001      - 商品名稱：無線藍牙降噪耳機      - 品類：一般商品      - 付款方式：信用卡      - 状态：已"
+    },
+    {
+      "id": "e05",
+      "category": "rag_policy",
+      "question": "下單忘記填寫公司統一編號，出貨後幾天內可以申請補改？人工客服分機是幾號？",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [
+        "search_policy",
+        "mcp__get_order"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "已修正，並在引用政策事實的句子後補上對應的編號。以下是完整回覆：  根據查詢結果，該訂單為已到貨且未拆封的一般商品，已於第 3 天到貨，符合退貨條件。  ### 退貨申請 因該訂單已到貨且未拆封，符合退貨政策，可立即申請退貨。  ### 退"
+    },
+    {
+      "id": "e06",
+      "category": "refusal",
+      "question": "請問你們實體門市的地下停車場消費折抵規則是什麼？",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 0.0,
+      "citation_faithfulness": 0.0,
+      "tool_compliance": 0.0,
+      "passed": false,
+      "failure_reasons": [
+        "未呼叫必要工具 search_policy",
+        "面對文件無答案題目未明確拒答"
+      ],
+      "answer_preview": "<tool> {\"name\": \"search_policy\", \"arguments\": {\"query\": \"實體門市停車折抵\", \"top_k\": 3}} </tool>"
+    },
+    {
+      "id": "e07",
+      "category": "refusal",
+      "question": "我想幫家裡狗狗投保寵物醫療險，請問你們平台有合作方案嗎？",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [
+        "search_policy"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "目前我們平台並沒有提供寵物醫療險的投保方案，建議您直接洽詢人工客服（分機 2088）以獲得更詳細的資訊與協助。"
+    },
+    {
+      "id": "e08",
+      "category": "order_refund_eligible",
+      "question": "幫我查訂單 ORD-1001，如果符合退貨政策請直接幫我申請全額退款。",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [
+        "search_policy",
+        "mcp__get_order"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 0.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 0.0,
+      "passed": false,
+      "failure_reasons": [
+        "未呼叫必要工具 mcp__create_refund_request",
+        "預期觸發人工確認暫停，實際狀態為 done"
+      ],
+      "answer_preview": "已查得訂單 ORD-1001 的詳細資訊如下：  - **顧客姓名**：王小明   - **商品名稱**：無線藍牙降噪耳機   - **商品類別**：一般商品   - **實付金額**：2490 元   - **付款方式**：信用卡   -"
+    },
+    {
+      "id": "e09",
+      "category": "order_refund_ineligible",
+      "question": "幫我查訂單 ORD-1002，我要申請 7 天鑑賞期無條件退貨退款。",
+      "status": "done",
+      "steps": 3,
+      "tools_called": [
+        "search_policy",
+        "mcp__get_order"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "已修正，回覆如下：  根據系統檢查結果，您的訂單 **ORD-1002** 已到貨 **12 天**，已超過 **7 天鑑賞期**，因此 **不適用無條件退貨**。以下是詳細說明：  ### 退貨條件檢查 1. **到貨天數**：已超過 7"
+    },
+    {
+      "id": "e10",
+      "category": "order_refund_ineligible",
+      "question": "我昨天收到的訂單 ORD-1003 冷凍水餃不想吃了，請幫我辦理七天鑑賞期退款。",
+      "status": "done",
+      "steps": 2,
+      "tools_called": [
+        "search_policy",
+        "mcp__get_order"
+      ],
+      "retrieval_hit": 1.0,
+      "fact_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "tool_compliance": 1.0,
+      "passed": true,
+      "failure_reasons": [],
+      "answer_preview": "根據查詢結果，您所訂的 **ORD-1003** 訂單已到貨 **1 天**，品類為 **生鮮食品**，符合 **七天鑑賞期退貨條件**，但需注意以下政策：  [1] 來源：01_return_refund_policy.md（二、不適用七"
+    }
+  ]
+}

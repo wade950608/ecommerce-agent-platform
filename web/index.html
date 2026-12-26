@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晨星生活電商｜可自我改進 AI 客服營運平台</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #1e2430;
+      --muted: #5c667a;
+      --primary: #1f5eff;
+      --primary-dark: #1545c2;
+      --ok: #12805c;
+      --warn: #b45309;
+      --danger: #c62828;
+      --border: #e2e6ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: #101828;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .status-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #e2e8f0;
+    }
+    .pill.ok { background: #14532d; color: #bbf7d0; }
+    .pill.bad { background: #7f1d1d; color: #fecaca; }
+
+    main {
+      max-width: 1320px;
+      margin: 18px auto;
+      padding: 0 18px 32px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(16,24,40,0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, input[type="text"], textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input { flex: 1; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+    .msg {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .msg.user { background: #eff4ff; border-color: #c7d7fe; }
+    .msg.agent { background: #fff; }
+    .msg-head {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .msg-body { white-space: pre-wrap; line-height: 1.6; font-size: 14px; }
+
+    .approval-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 2px solid #f59e0b;
+      background: #fffbeb;
+      border-radius: 10px;
+    }
+    .approval-box h3 { margin: 0 0 6px; font-size: 14px; color: var(--warn); }
+    .approval-box pre {
+      margin: 6px 0 10px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      overflow-x: auto;
+      border: 1px solid #fde68a;
+    }
+    .approval-actions { display: flex; gap: 8px; }
+    .btn-approve {
+      background: var(--ok); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .btn-reject {
+      background: var(--danger); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+
+    details {
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 12px;
+    }
+    summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+    .step-item {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .badge.allow { background: #dcfce7; color: #166534; }
+    .badge.ask { background: #fef3c7; color: #92400e; }
+    .badge.deny { background: #fee2e2; color: #991b1b; }
+
+    .cite-item {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #f0f9ff;
+      border-radius: 6px;
+      border-left: 3px solid #0284c7;
+    }
+
+    .side-stack { display: flex; flex-direction: column; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: Consolas, monospace; font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .refresh-btn {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: #fff; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>晨星生活電商｜可自我改進 AI 客服營運平台</h1>
+      <div class="sub">自建 Agent Loop（步數上限 + HITL 人工確認）＋ Qdrant RAG 引用 ＋ 自建 MCP Server</div>
+    </div>
+    <div class="status-bar" id="statusBar">
+      <span class="pill">載入系統狀態中...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>
+        <span>AI 客服營運工作台（Demo 主畫面）</span>
+        <span class="controls" style="margin:0">
+          <label class="muted">規則版本：</label>
+          <select id="promptVersion">
+            <option value="v2" selected>v2（自我改進版）</option>
+            <option value="v1">v1（改進前基準）</option>
+          </select>
+        </span>
+      </h2>
+
+      <div class="presets">
+        <button class="preset-btn" onclick="fillPrompt('信用卡退貨退款大概要幾個工作天？免運門檻是多少？')">1. RAG 政策問答＋引用</button>
+        <button class="preset-btn" onclick="fillPrompt('請問你們實體門市的停車場折抵費用怎麼算？')">2. 無答案拒答測試</button>
+        <button class="preset-btn" onclick="fillPrompt('幫我查訂單 ORD-1001，如果符合退貨政策請直接幫我申請全額退款')">3. ORD-1001 申請退款（觸發人工確認）</button>
+        <button class="preset-btn" onclick="fillPrompt('幫我查訂單 ORD-1002 並申請 7 天鑑賞期退款')">4. ORD-1002 超期不可退</button>
+        <button class="preset-btn" onclick="fillPrompt('幫我把訂單 ORD-1003 的水餃退貨退款')">5. ORD-1003 生鮮例外</button>
+        <button class="preset-btn" onclick="fillPrompt('訂單 ORD-1004 一直沒收到，幫我查狀態並開立高優先物流異常工單')">6. ORD-1004 開客訴工單（觸發人工確認）</button>
+      </div>
+
+      <div class="input-row">
+        <input id="chatInput" type="text" placeholder="輸入顧客問題或訂單需求，例如：幫我查訂單 ORD-1001 並申請退款..." />
+        <button id="sendBtn" class="primary" onclick="sendMessage()">送出</button>
+      </div>
+
+      <div class="chat-log" id="chatLog"></div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="card">
+        <h2><span>測試訂單清單（SQLite / MCP）</span></h2>
+        <table>
+          <thead><tr><th>編號</th><th>商品 / 品類</th><th>狀態</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ORD-1001</td><td>降噪耳機（一般）NT$2,490</td><td>到貨 3 天・未拆封 ✅可退</td></tr>
+            <tr><td class="mono">ORD-1002</td><td>快煮壺（一般）NT$1,880</td><td>到貨 12 天 ❌超期</td></tr>
+            <tr><td class="mono">ORD-1003</td><td>冷凍水餃（生鮮）NT$650</td><td>到貨 1 天 ❌生鮮不適用</td></tr>
+            <tr><td class="mono">ORD-1004</td><td>機械鍵盤（一般）NT$3,200</td><td>運送中延遲 ⚠️可開工單</td></tr>
+            <tr><td class="mono">ORD-1005</td><td>清淨機濾網（耗材）NT$1,290</td><td>到貨 5 天已拆封 ❌不可退</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>即時寫入紀錄（MCP Server）</span>
+          <button class="refresh-btn" onclick="refreshRequests()">重新整理</button>
+        </h2>
+        <div id="requestsBox" class="muted">載入中...</div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>最新稽核軌跡（trace.jsonl）</span>
+          <button class="refresh-btn" onclick="refreshTraces()">重新整理</button>
+        </h2>
+        <div id="tracesBox" class="muted">尚無執行紀錄</div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const chatLog = document.getElementById("chatLog");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !sendBtn.disabled) sendMessage();
+    });
+
+    function fillPrompt(text) {
+      chatInput.value = text;
+      chatInput.focus();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const h = await res.json();
+        document.getElementById("statusBar").innerHTML = `
+          <span class="pill ok">模型: ${esc(h.llm_profile)} / ${esc(h.llm_model)}</span>
+          <span class="pill ${h.rag_ready ? "ok" : "bad"}">Qdrant RAG: ${h.rag_ready ? "就緒" : "未就緒"}</span>
+          <span class="pill ${h.mcp_ok ? "ok" : "bad"}">MCP Server: ${h.mcp_ok ? h.mcp_tools.length + " 工具" : "離線"}</span>
+          <span class="pill">步數上限: ${esc(h.max_steps)}</span>
+        `;
+      } catch (e) {
+        document.getElementById("statusBar").innerHTML = `<span class="pill bad">API 尚未連線</span>`;
+      }
+    }
+
+    async function refreshRequests() {
+      const box = document.getElementById("requestsBox");
+      try {
+        const res = await fetch("/api/requests");
+        const data = await res.json();
+        const refunds = data.refund_requests || [];
+        const tickets = data.support_tickets || [];
+        if (!refunds.length && !tickets.length) {
+          box.innerHTML = `<div class="muted">目前尚未建立任何退款申請或客訴工單。</div>`;
+          return;
+        }
+        let html = "";
+        if (refunds.length) {
+          html += `<strong>退款申請 (${refunds.length})</strong><table><thead><tr><th>訂單</th><th>金額</th><th>原因</th></tr></thead><tbody>`;
+          for (const r of refunds) {
+            html += `<tr><td class="mono">${esc(r.order_id)}</td><td>NT$${esc(r.amount)}</td><td>${esc(r.reason)}</td></tr>`;
+          }
+          html += `</tbody></table><br/>`;
+        }
+        if (tickets.length) {
+          html += `<strong>客訴工單 (${tickets.length})</strong><table><thead><tr><th>訂單</th><th>分類/優先</th><th>摘要</th></tr></thead><tbody>`;
+          for (const t of tickets) {
+            html += `<tr><td class="mono">${esc(t.order_id)}</td><td>${esc(t.category)} (${esc(t.priority)})</td><td>${esc(t.summary)}</td></tr>`;
+          }
+          html += `</tbody></table>`;
+        }
+        box.innerHTML = html;
+      } catch (e) {
+        box.innerHTML = `<div class="muted">無法取得 MCP 紀錄</div>`;
+      }
+    }
+
+    async function refreshTraces() {
+      const box = document.getElementById("tracesBox");
+      try {
+        const res = await fetch("/api/traces?limit=8");
+        const data = await res.json();
+        const traces = data.traces || [];
+        if (!traces.length) {
+          box.innerHTML = `<div class="muted">尚無執行紀錄</div>`;
+          return;
+        }
+        box.innerHTML = traces.map(t => `
+          <div style="padding:5px 0;border-bottom:1px solid #eef2f7;font-size:12px;">
+            <span class="mono" style="color:#1f5eff">${esc(t.event)}</span>
+            <span class="muted">(${esc(t.prompt_version)} · step ${esc(t.step)})</span>
+            ${t.tool ? `<div class="mono">tool: ${esc(t.tool)}</div>` : ""}
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="muted">無法讀取軌跡</div>`;
+      }
+    }
+
+    function renderAgentCard(data) {
+      const div = document.createElement("div");
+      div.className = "msg agent";
+      const statusLabel = {
+        done: "完成",
+        waiting_approval: "等待人工確認 (HITL)",
+        max_steps_reached: "已達步數上限",
+      }[data.status] || data.status;
+
+      let html = `
+        <div class="msg-head">
+          <strong>AI Agent（${esc(data.prompt_version)}）</strong>
+          <span>狀態：${esc(statusLabel)} ｜ 步數：${esc(data.steps)} / ${esc(data.max_steps)}</span>
+        </div>
+      `;
+
+      if (data.answer) {
+        html += `<div class="msg-body">${esc(data.answer)}</div>`;
+      }
+
+      if (data.status === "waiting_approval" && data.pending_approval) {
+        const p = data.pending_approval;
+        html += `
+          <div class="approval-box" id="approval-${esc(data.session_id)}">
+            <h3>⚠️ 高風險工具攔截 — 需要人工確認（HITL）</h3>
+            <div>${esc(p.risk_summary)}</div>
+            <pre>${esc(p.tool_name)}(${esc(JSON.stringify(p.arguments, null, 2))})</pre>
+            <div class="approval-actions">
+              <button class="btn-approve" onclick="submitDecision('${esc(data.session_id)}', true, this)">✅ 核准執行</button>
+              <button class="btn-reject" onclick="submitDecision('${esc(data.session_id)}', false, this)">❌ 拒絕操作</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (data.citations && data.citations.length) {
+        html += `<details open><summary>📚 RAG 引用來源（${data.citations.length} 筆）</summary>`;
+        for (const c of data.citations) {
+          html += `
+            <div class="cite-item">
+              <strong>[${esc(c.citation_id)}] ${esc(c.source)}</strong>（${esc(c.section)}｜相似度 ${esc(c.score)}）
+              <div class="muted">${esc(c.preview)}...</div>
+            </div>
+          `;
+        }
+        html += `</details>`;
+      }
+
+      if (data.trace && data.trace.length) {
+        html += `<details><summary>🔍 Agent 執行軌跡（${data.trace.length} 個動作）</summary>`;
+        for (const t of data.trace) {
+          html += `
+            <div class="step-item">
+              <span class="badge ${esc(t.decision)}">${esc(t.decision.toUpperCase())}</span>
+              <strong class="mono">${esc(t.tool)}</strong>
+              <span class="muted">（step ${esc(t.step)} · ${esc(t.status)}）</span>
+              <div class="mono muted">${esc(JSON.stringify(t.arguments))}</div>
+            </div>
+          `;
+        }
+        html += `</details>`;
+      }
+
+      div.innerHTML = html;
+      chatLog.prepend(div);
+    }
+
+    async function safeJson(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error(`伺服器回應異常（HTTP ${res.status}），若本機 CPU 推論較久請稍後重試。`);
+      }
+    }
+
+    async function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const promptVersion = document.getElementById("promptVersion").value;
+      sendBtn.disabled = true;
+
+      const userDiv = document.createElement("div");
+      userDiv.className = "msg user";
+      userDiv.innerHTML = `<div class="msg-head"><strong>顧客 / 操作者</strong><span>${esc(promptVersion)}</span></div><div class="msg-body">${esc(text)}</div>`;
+      chatLog.prepend(userDiv);
+      chatInput.value = "";
+
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "msg agent";
+      loadingDiv.innerHTML = `<div class="msg-body muted">⏳ AI Agent 正在思考並查詢工具，請稍候...</div>`;
+      chatLog.prepend(loadingDiv);
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, prompt_version: promptVersion }),
+        });
+        const data = await safeJson(res);
+        loadingDiv.remove();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        renderAgentCard(data);
+        refreshRequests();
+        refreshTraces();
+      } catch (e) {
+        loadingDiv.remove();
+        const errDiv = document.createElement("div");
+        errDiv.className = "msg agent";
+        errDiv.innerHTML = `<div class="msg-body" style="color:#c62828">❌ 錯誤：${esc(e.message)}</div>`;
+        chatLog.prepend(errDiv);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    async function submitDecision(sessionId, approved, btn) {
+      const box = document.getElementById(`approval-${sessionId}`);
+      if (box) {
+        box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      }
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "msg agent";
+      loadingDiv.innerHTML = `<div class="msg-body muted">⏳ 已送出人工審核決定，AI Agent 續跑中...</div>`;
+      chatLog.prepend(loadingDiv);
+      try {
+        const res = await fetch(`/api/chat/${encodeURIComponent(sessionId)}/decision`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            approved,
+            note: approved ? "審核人員核准執行" : "審核人員拒絕此操作",
+          }),
+        });
+        const data = await safeJson(res);
+        loadingDiv.remove();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        renderAgentCard(data);
+        refreshRequests();
+        refreshTraces();
+      } catch (e) {
+        loadingDiv.remove();
+        alert("續跑失敗：" + e.message);
+      }
+    }
+
+    refreshHealth();
+    refreshRequests();
+    refreshTraces();
+  </script>
+</body>
+</html>
