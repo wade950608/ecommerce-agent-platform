@@ -30,6 +30,7 @@ class ToolPolicy:
         default_factory=lambda: [
             "search_policy:*",
             "mcp__get_order:*",
+            "mcp__search_orders:*",
             "mcp__list_requests:*",
         ]
     )

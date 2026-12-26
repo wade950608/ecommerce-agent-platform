@@ -19,6 +19,7 @@ def test_mcp_server_discovers_four_tools(tmp_path: Path) -> None:
     names = {s["function"]["name"] for s in schemas}
     assert names == {
         "mcp__get_order",
+        "mcp__search_orders",
         "mcp__list_requests",
         "mcp__create_refund_request",
         "mcp__create_support_ticket",

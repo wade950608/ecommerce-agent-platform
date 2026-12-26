@@ -215,6 +215,30 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
         return data
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    def search_orders(
+        keyword: Annotated[
+            str,
+            Field(min_length=1, max_length=50, description="商品名稱或顧客姓名關鍵字，例如 濾網、水餃、耳機"),
+        ],
+    ) -> dict[str, Any]:
+        """當顧客未提供訂單編號、只提到商品名稱或姓名時，依關鍵字搜尋符合的訂單（唯讀查詢）。"""
+        kw = keyword.strip()
+        pattern = f"%{kw}%"
+        with _connect(resolved_db) as conn:
+            rows = conn.execute(
+                "SELECT * FROM orders WHERE item_name LIKE ? OR customer_name LIKE ? OR category LIKE ? "
+                "ORDER BY order_id LIMIT 10",
+                (pattern, pattern, pattern),
+            ).fetchall()
+        matches = []
+        for row in rows:
+            item = dict(row)
+            item["opened"] = bool(item["opened"])
+            matches.append(item)
+        _audit("search_orders", keyword=kw, count=len(matches))
+        return {"keyword": kw, "count": len(matches), "orders": matches}
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
     def list_requests() -> dict[str, Any]:
         """列出目前已建立的退款申請與客訴工單紀錄（唯讀查詢）。"""
         with _connect(resolved_db) as conn:

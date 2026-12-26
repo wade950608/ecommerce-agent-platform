@@ -70,7 +70,7 @@ def test_fastapi_health_chat_and_hitl_decision(tmp_path: Path, monkeypatch) -> N
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["mcp_ok"] is True
-    assert len(health.json()["mcp_tools"]) == 4
+    assert len(health.json()["mcp_tools"]) == 5
 
     r1 = client.post("/chat", json={"message": "幫我退 ORD-1001", "prompt_version": "v2"})
     assert r1.status_code == 200
