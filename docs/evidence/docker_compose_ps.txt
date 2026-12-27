@@ -1,7 +1,6 @@
-docker : Error response from daemon: Docker Desktop is manually paused. Unpause it through the Whale menu or Dashboard.
-At line:19 char:10
-+ $psOut = docker compose ps 2>&1 | Out-String
-+          ~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Error response ...u or Dashboard.:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+NAME                                    IMAGE                       COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+ecommerce-agent-platform-api-1          ecommerce-agent-api:0.1.0   "uvicorn agent.api:a…"   api          26 seconds ago   Up 11 seconds (healthy)   8000/tcp
+ecommerce-agent-platform-mcp-orders-1   ecommerce-agent-api:0.1.0   "python -m mcp_serve…"   mcp-orders   29 seconds ago   Up 20 seconds (healthy)   8001/tcp
+ecommerce-agent-platform-ollama-1       ollama/ollama:latest        "/bin/ollama serve"      ollama       50 minutes ago   Up 49 minutes (healthy)   127.0.0.1:11434->11434/tcp
+ecommerce-agent-platform-qdrant-1       qdrant/qdrant:v1.19.2       "./entrypoint.sh"        qdrant       50 minutes ago   Up 49 minutes (healthy)   6333/tcp
+ecommerce-agent-platform-web-1          ecommerce-agent-web:0.1.0   "/docker-entrypoint.…"   web          24 seconds ago   Up Less than a second     0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
