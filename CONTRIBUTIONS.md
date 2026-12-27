@@ -4,4 +4,4 @@
 
 | 姓名 | 學號 | 負責模組與項目 |
 | --- | --- | --- |
-| （請填寫） | `S13490026` | 系統架構設計、Agent Loop 與權限治理、MCP Server、Qdrant RAG、10 題評估與自我改進、Docker 容器化與 CI、測試驗證與發表 Demo |
+| 莊植幃 | `S13490026` | 系統架構設計、Agent Loop 與權限治理、MCP Server、Qdrant RAG、10 題評估與自我改進、Docker 容器化與 CI、測試驗證與發表 Demo |
