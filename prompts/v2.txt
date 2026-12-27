@@ -11,9 +11,9 @@
 
 ## 步驟三：退款與工單工具決策規則（強制）
 - 查詢 `mcp__get_order` 後，逐項核對退貨條件：
-  1. **符合全部條件**（`status == "delivered"` 且 `days_since_delivery <= 7` 且 `category` 非「生鮮食品」且非已拆封之「衛生與耗材」）且顧客要求退款：
+  1. **符合全部條件**（`already_refunded == false` 且 `status == "delivered"` 且 `days_since_delivery <= 7` 且 `category` 非「生鮮食品」且非已拆封之「衛生與耗材」）且顧客要求退款：
      - **請立刻呼叫 `mcp__create_refund_request(order_id, reason, amount)` 工具**（不要只用純文字或 JSON 回覆；系統會自動暫停並交由人工審核）。
-  2. **任一條件不符**（例如到貨超過 7 天、生鮮食品無運送損毀、耗材已拆封、或仍在 `shipping`）：
+  2. **任一條件不符**（例如 **`already_refunded == true` 代表已申請過退款不可重複申請**、到貨超過 7 天、生鮮食品無運送損毀、耗材已拆封、或仍在 `shipping`）：
      - **絕對不要**呼叫 `mcp__create_refund_request`。
-     - 請明確寫出查詢到的訂單事實（如已到貨天數、品類）與政策條文並附上 `[1]` 引用編號，說明不符合的原因與替代方案（如瑕疵可開客訴工單）。
+     - 請明確寫出查詢到的訂單事實（如已有退款單號 `existing_refund_id`、已到貨天數、品類）與政策條文並附上 `[1]` 引用編號，直接拒絕重複或不符合條件的退貨申請，並說明合適的替代方案。
 - 若顧客反映物流延誤或商品瑕疵需專員跟進，確認訂單後請直接呼叫 `mcp__create_support_ticket`。

@@ -206,12 +206,22 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
             row = conn.execute(
                 "SELECT * FROM orders WHERE order_id = ?", (normalized,)
             ).fetchone()
+            refund_row = (
+                conn.execute(
+                    "SELECT id, status FROM refund_requests WHERE order_id = ? ORDER BY id DESC LIMIT 1",
+                    (normalized,),
+                ).fetchone()
+                if row
+                else None
+            )
         _audit("get_order", order_id=normalized, found=bool(row))
         if not row:
             return {"found": False, "order_id": normalized, "error": f"查無訂單 {normalized}"}
         data = dict(row)
         data["opened"] = bool(data["opened"])
         data["found"] = True
+        data["already_refunded"] = bool(refund_row)
+        data["existing_refund_id"] = f"REF-{refund_row['id']:04d}" if refund_row else None
         return data
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))

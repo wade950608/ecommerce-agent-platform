@@ -61,6 +61,10 @@ def test_mcp_get_order_and_refund_workflow(tmp_path: Path) -> None:
 
     listed = json.loads(client.call_tool("mcp__list_requests", {}))
     assert len(listed["refund_requests"]) == 1
+
+    order_after = json.loads(client.call_tool("mcp__get_order", {"order_id": "ORD-1001"}))
+    assert order_after["already_refunded"] is True
+    assert order_after["existing_refund_id"] == first["refund_id"]
     assert len(listed["support_tickets"]) == 1
 
 
@@ -93,6 +97,10 @@ def test_mcp_refund_rejects_duplicate_order(tmp_path: Path) -> None:
 
     listed = json.loads(client.call_tool("mcp__list_requests", {}))
     assert len(listed["refund_requests"]) == 1
+
+    order_after = json.loads(client.call_tool("mcp__get_order", {"order_id": "ORD-1001"}))
+    assert order_after["already_refunded"] is True
+    assert order_after["existing_refund_id"] == first["refund_id"]
 
 
 def test_bearer_auth_middleware_blocks_unauthorized_and_allows_health() -> None:
