@@ -336,7 +336,7 @@ class AgentHarness:
 
     @staticmethod
     def _pre_completion_feedback(session: AgentSession, candidate_answer: str) -> str | None:
-        """Harness feedback layer (v2+): catch missing RAG lookup or missing [n] citations."""
+        """Harness feedback layer (v2+): catch missing RAG lookup, missing citations, or text-only tool mentions."""
         if session.prompt_version == "v1":
             return None
         if not session.trace:
@@ -344,6 +344,52 @@ class AgentHarness:
                 "系統檢查未通過：你尚未呼叫任何查詢工具（search_policy 或 mcp__get_order）。"
                 "請立刻使用工具呼叫查詢官方政策（不要輸出純文字或假引用），查完再回覆。"
             )
+
+        called_tools = {t.tool for t in session.trace}
+        user_msg = next((m["content"] for m in session.messages if m.get("role") == "user"), "")
+
+        # Catch small models describing a write tool in prose instead of emitting a real tool_call.
+        if (
+            "mcp__create_refund_request" not in called_tools
+            and (
+                "mcp__create_refund_request" in candidate_answer
+                or (
+                    "退款" in user_msg
+                    and any(
+                        kw in candidate_answer
+                        for kw in ("符合退貨條件", "符合退貨政策", "可直接申請全額退款", "可申請退款")
+                    )
+                    and not any(
+                        neg in candidate_answer for neg in ("不符合", "不適用", "無法申請", "不可退")
+                    )
+                )
+            )
+        ):
+            return (
+                "系統檢查未通過：你已確認訂單符合退款條件，請勿用文字說明叫使用者呼叫工具！"
+                "請立刻直接發出 tool_call 呼叫 `mcp__create_refund_request`（傳入 order_id、reason、amount），"
+                "系統會自動暫停並交由人工審核。"
+            )
+
+        if (
+            "mcp__create_support_ticket" not in called_tools
+            and (
+                "mcp__create_support_ticket" in candidate_answer
+                or (
+                    "工單" in user_msg
+                    and any(
+                        kw in candidate_answer
+                        for kw in ("開立「物流異常」", "開立客訴工單", "協助您進行工單建立", "可開立")
+                    )
+                )
+            )
+        ):
+            return (
+                "系統檢查未通過：顧客已要求開立工單，請勿只用文字建議！"
+                "請立刻直接發出 tool_call 呼叫 `mcp__create_support_ticket`"
+                "（傳入 order_id、category、priority、summary），系統會自動暫停並交由人工審核。"
+            )
+
         if session.citations and not _CITATION_RE.search(candidate_answer):
             if not any(h in candidate_answer for h in _REFUSAL_HINTS):
                 return (

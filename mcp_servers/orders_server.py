@@ -271,7 +271,7 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
         ],
         amount: Annotated[int, Field(gt=0, le=500000, description="申請退款金額（新台幣整數）")],
     ) -> dict[str, Any]:
-        """為符合退貨政策之訂單建立正式退款申請（寫入操作，屬高風險動作，需先經人工審核確認）。"""
+        """為符合退貨政策之訂單提交退款申請（呼叫此工具時系統會自動彈出人工審核視窗，符合條件時請直接呼叫，勿只用文字回覆）。"""
         normalized = order_id.strip().upper()
         with _connect(resolved_db) as conn:
             order = conn.execute(
@@ -326,7 +326,7 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
             str, Field(min_length=4, max_length=500, description="問題摘要與顧客訴求")
         ],
     ) -> dict[str, Any]:
-        """建立客服/維運客訴工單交由專員跟進（寫入操作，屬高風險動作，需先經人工審核確認）。"""
+        """為訂單提交客訴工單交由專員跟進（呼叫此工具時系統會自動彈出人工審核視窗，顧客要求開單時請直接呼叫，勿只用文字回覆）。"""
         normalized = order_id.strip().upper()
         with _connect(resolved_db) as conn:
             order = conn.execute(
