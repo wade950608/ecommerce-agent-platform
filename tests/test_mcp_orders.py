@@ -64,7 +64,7 @@ def test_mcp_get_order_and_refund_workflow(tmp_path: Path) -> None:
 
     order_after = json.loads(client.call_tool("mcp__get_order", {"order_id": "ORD-1001"}))
     assert order_after["already_refunded"] is True
-    assert order_after["existing_refund_id"] == first["refund_id"]
+    assert order_after["existing_refund_id"] == created["refund_id"]
     assert len(listed["support_tickets"]) == 1
 
 
