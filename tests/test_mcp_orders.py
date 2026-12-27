@@ -74,6 +74,27 @@ def test_mcp_refund_rejects_excess_amount(tmp_path: Path) -> None:
     assert "不可超過" in raw or "error" in raw.lower()
 
 
+def test_mcp_refund_rejects_duplicate_order(tmp_path: Path) -> None:
+    server = create_orders_mcp(tmp_path / "orders.db")
+    client = MCPOrdersClient(in_memory_server=server)
+    first = json.loads(
+        client.call_tool(
+            "mcp__create_refund_request",
+            {"order_id": "ORD-1001", "reason": "首次退款", "amount": 2490},
+        )
+    )
+    assert first["ok"] is True
+
+    second_raw = client.call_tool(
+        "mcp__create_refund_request",
+        {"order_id": "ORD-1001", "reason": "重複退款測試", "amount": 2490},
+    )
+    assert "不可重複申請退款" in second_raw or "error" in second_raw.lower()
+
+    listed = json.loads(client.call_tool("mcp__list_requests", {}))
+    assert len(listed["refund_requests"]) == 1
+
+
 def test_bearer_auth_middleware_blocks_unauthorized_and_allows_health() -> None:
     async def dummy_app(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": []})

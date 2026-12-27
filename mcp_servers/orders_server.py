@@ -283,6 +283,13 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
                 raise ValueError(
                     f"申請退款金額 NT${amount} 不可超過原訂單金額 NT${order['amount']}"
                 )
+            existing = conn.execute(
+                "SELECT id FROM refund_requests WHERE order_id = ?", (normalized,)
+            ).fetchone()
+            if existing:
+                raise ValueError(
+                    f"訂單 {normalized} 已存在退款申請（REF-{existing['id']:04d}），不可重複申請退款"
+                )
             now = datetime.now(UTC).isoformat()
             cur = conn.execute(
                 "INSERT INTO refund_requests (order_id, reason, amount, created_at) "
