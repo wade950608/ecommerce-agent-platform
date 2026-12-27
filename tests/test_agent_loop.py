@@ -173,3 +173,61 @@ def test_max_steps_guard_stops_infinite_loop(tmp_path: Path) -> None:
     assert session.status == "max_steps_reached"
     assert session.steps == 3
     assert "步數上限" in session.final_answer
+
+
+def test_state_persistence_resumes_across_harness_restart(tmp_path: Path) -> None:
+    """Verify interrupted/paused session reloads from disk and resumes in a brand-new Harness."""
+    store = PolicyVectorStore(qdrant_url=":memory:", embedder=Embedder(provider="local_hash"))
+    store.ingest_dir(Path("data/docs"), recreate=True)
+    db_file = tmp_path / "orders.db"
+    mcp_server = create_orders_mcp(db_file)
+    mcp_client = MCPOrdersClient(in_memory_server=mcp_server)
+
+    llm_before = ScriptedLLM(
+        [
+            LLMResponse(
+                content="",
+                tool_calls=[
+                    ToolCallSpec(
+                        id="p1",
+                        name="mcp__create_support_ticket",
+                        arguments=json.dumps(
+                            {
+                                "order_id": "ORD-1004",
+                                "category": "物流異常",
+                                "priority": "high",
+                                "summary": "出貨逾 4 天未送達",
+                            },
+                            ensure_ascii=False,
+                        ),
+                    )
+                ],
+            )
+        ]
+    )
+    harness_v1 = AgentHarness(
+        llm=llm_before,
+        vector_store=store,
+        mcp_client=mcp_client,
+        logs_dir=tmp_path / "logs",
+    )
+    paused = asyncio.run(harness_v1.run("ORD-1004 物流延遲請開高優先工單"))
+    assert paused.status == "waiting_approval"
+    session_file = tmp_path / "logs" / "sessions" / f"{paused.session_id}.json"
+    assert session_file.exists()
+
+    # Simulate container/process restart with a brand-new AgentHarness (empty in-memory cache)
+    llm_after = ScriptedLLM([LLMResponse(content="已為 ORD-1004 建立高優先物流異常工單 [1]。")])
+    harness_restarted = AgentHarness(
+        llm=llm_after,
+        vector_store=store,
+        mcp_client=mcp_client,
+        logs_dir=tmp_path / "logs",
+    )
+    resumed = asyncio.run(
+        harness_restarted.resume(paused.session_id, approved=True, reviewer_note="重啟後核准")
+    )
+    assert resumed.status == "done"
+    listed = json.loads(mcp_client.call_tool("mcp__list_requests", {}))
+    assert len(listed["support_tickets"]) == 1
+    assert listed["support_tickets"][0]["order_id"] == "ORD-1004"

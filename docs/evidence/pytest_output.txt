@@ -1,0 +1,27 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\莊植幃\Downloads\設計機器學習平台\ecommerce-agent-platform\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\莊植幃\Downloads\設計機器學習平台\ecommerce-agent-platform
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_agent_loop.py::test_policy_precedence_deny_ask_allow PASSED   [  6%]
+tests/test_agent_loop.py::test_hitl_pause_and_approve_executes_mcp_write PASSED [ 12%]
+tests/test_agent_loop.py::test_hitl_rejection_blocks_write_and_logs_trace PASSED [ 18%]
+tests/test_agent_loop.py::test_max_steps_guard_stops_infinite_loop PASSED [ 25%]
+tests/test_agent_loop.py::test_state_persistence_resumes_across_harness_restart PASSED [ 31%]
+tests/test_api.py::test_fastapi_health_chat_and_hitl_decision PASSED     [ 37%]
+tests/test_mcp_orders.py::test_mcp_server_discovers_four_tools PASSED    [ 43%]
+tests/test_mcp_orders.py::test_mcp_get_order_and_refund_workflow PASSED  [ 50%]
+tests/test_mcp_orders.py::test_mcp_refund_rejects_excess_amount PASSED   [ 56%]
+tests/test_mcp_orders.py::test_mcp_refund_rejects_duplicate_order PASSED [ 62%]
+tests/test_mcp_orders.py::test_bearer_auth_middleware_blocks_unauthorized_and_allows_health PASSED [ 68%]
+tests/test_mcp_orders.py::test_mcp_get_order_not_found[ORD-9999] PASSED  [ 75%]
+tests/test_mcp_orders.py::test_mcp_get_order_not_found[NOPE-000] PASSED  [ 81%]
+tests/test_rag_and_eval.py::test_chunking_keeps_heading_context PASSED   [ 87%]
+tests/test_rag_and_eval.py::test_qdrant_in_memory_retrieval_hits_expected_policy PASSED [ 93%]
+tests/test_rag_and_eval.py::test_eval_cases_have_ten_items_and_grader_distinguishes_v1_vs_v2 PASSED [100%]
+
+============================= 16 passed in 3.73s ==============================

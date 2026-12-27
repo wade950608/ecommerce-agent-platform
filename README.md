@@ -100,7 +100,25 @@ uv run python -m evals.run_eval --profile openai
 
 ---
 
-## 5. 治理與 Demo 文件
-- **一頁治理說明（權限、風險、稽核紀錄）**：[`docs/GOVERNANCE.md`](docs/GOVERNANCE.md)
-- **10 分鐘 Demo 流程與 Q&A 指南**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
-- **專案開發與 Agent 規範**：[`AGENTS.md`](AGENTS.md)
+## 5. 治理、評估與專案文件
+- **評估與自我改進報告（S2 & S3）**：[`docs/EVAL.md`](docs/EVAL.md)
+- **一頁治理說明（S5）**：[`docs/GOVERNANCE.md`](docs/GOVERNANCE.md)
+- **AI 使用說明**：[`docs/AI_USAGE.md`](docs/AI_USAGE.md)
+- **團隊分工說明**：[`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)
+- **10 分鐘 Demo 流程與 Q&A 指南（S6）**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- **實測截圖與匯出證據**：[`docs/evidence/`](docs/evidence/)
+- **Coding Agent 專案規範**：[`AGENTS.md`](AGENTS.md)
+
+---
+
+## 6. 評分對照與證據索引
+
+| 項目 | 對應檔案與實測證據 |
+| --- | --- |
+| **S1｜Agent 與工具** | 自建 Agent Loop（`max_steps=6`、權限引擎與 HITL）：[`agent/loop.py`](agent/loop.py)、[`agent/policy.py`](agent/policy.py)、[`agent/mcp_client.py`](agent/mcp_client.py)；自建 Streamable HTTP MCP Server（5 個讀寫分離工具＋防重複退款）：[`mcp_servers/orders_server.py`](mcp_servers/orders_server.py)；實測截圖：[`docs/evidence/demo_mcp_writes_and_trace.png`](docs/evidence/demo_mcp_writes_and_trace.png) |
+| **S2｜RAG 與小型評估** | Qdrant 混合檢索（Dense + 中文 Bigram Sparse IDF + RRF）：[`rag/store.py`](rag/store.py)、[`rag/chunking.py`](rag/chunking.py)、[`data/docs/`](data/docs/)；10 題評估集與結果：[`evals/cases.jsonl`](evals/cases.jsonl)、[`evals/run_eval.py`](evals/run_eval.py)、[`docs/EVAL.md`](docs/EVAL.md)；引用截圖：[`docs/evidence/demo_hitl_refund_and_rag.png`](docs/evidence/demo_hitl_refund_and_rag.png) |
+| **S3｜一次自我改進** | `v1` 基準 vs `v2` 規則與 Harness 回饋層：[`prompts/v1.txt`](prompts/v1.txt)、[`prompts/v2.txt`](prompts/v2.txt)；前後數字對照與失敗歸因：[`docs/EVAL.md`](docs/EVAL.md)、[`docs/evidence/eval_before_after.md`](docs/evidence/eval_before_after.md)、[`docs/evidence/eval_v1.json`](docs/evidence/eval_v1.json)、[`docs/evidence/eval_v2.json`](docs/evidence/eval_v2.json) |
+| **S4｜容器化與 CI** | 一行啟動容器編排：[`compose.yaml`](compose.yaml)、[`Dockerfile`](Dockerfile)、[`web/Dockerfile`](web/Dockerfile)；容器健康檢查輸出：[`docs/evidence/docker_compose_ps.txt`](docs/evidence/docker_compose_ps.txt)；GitHub Actions CI 與測試輸出：[`.github/workflows/ci.yml`](.github/workflows/ci.yml)、[`tests/`](tests/)、[`docs/evidence/pytest_output.txt`](docs/evidence/pytest_output.txt) |
+| **S5｜文件** | 啟動步驟、架構圖與索引：[`README.md`](README.md)；一頁治理說明（權限、風險、稽核紀錄）：[`docs/GOVERNANCE.md`](docs/GOVERNANCE.md)；AI 使用與分工：[`docs/AI_USAGE.md`](docs/AI_USAGE.md)、[`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)、[`AGENTS.md`](AGENTS.md) |
+| **S6｜發表** | 互動 Demo 介面：[`web/index.html`](web/index.html)；10 分鐘 Demo 流程與 Q&A：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)；端到端截圖：[`docs/evidence/`](docs/evidence/) |
+| **加分｜狀態持久化** | 會話狀態以原子寫檔保存於 `logs/sessions/<session_id>.json`（[`agent/loop.py`](agent/loop.py)），服務重啟後可從磁碟載入並續跑 `resume()`；驗證測試：[`tests/test_agent_loop.py`](tests/test_agent_loop.py)（`test_state_persistence_resumes_across_harness_restart`） |

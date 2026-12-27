@@ -1,0 +1,7 @@
+docker : Error response from daemon: Docker Desktop is manually paused. Unpause it through the Whale menu or Dashboard.
+At line:19 char:10
++ $psOut = docker compose ps 2>&1 | Out-String
++          ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error response ...u or Dashboard.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
