@@ -103,6 +103,32 @@ def test_mcp_refund_rejects_duplicate_order(tmp_path: Path) -> None:
     assert order_after["existing_refund_id"] == first["refund_id"]
 
 
+def test_mcp_refund_enforces_policy_rules_on_server(tmp_path: Path) -> None:
+    server = create_orders_mcp(tmp_path / "orders.db")
+    client = MCPOrdersClient(in_memory_server=server)
+
+    # ORD-1002: delivered 12 days ago (> 7 days)
+    o2 = json.loads(client.call_tool("mcp__get_order", {"order_id": "ORD-1002"}))
+    assert o2["refund_eligible"] is False
+    r2 = client.call_tool(
+        "mcp__create_refund_request",
+        {"order_id": "ORD-1002", "reason": "超期測試", "amount": 1880},
+    )
+    assert "超過 7 天" in r2 or "error" in r2.lower()
+
+    # ORD-1003: fresh food exempt
+    o3 = json.loads(client.call_tool("mcp__get_order", {"order_id": "ORD-1003"}))
+    assert o3["refund_eligible"] is False
+    r3 = client.call_tool(
+        "mcp__create_refund_request",
+        {"order_id": "ORD-1003", "reason": "生鮮測試", "amount": 650},
+    )
+    assert "生鮮食品" in r3 or "error" in r3.lower()
+
+    listed = json.loads(client.call_tool("mcp__list_requests", {}))
+    assert len(listed["refund_requests"]) == 0
+
+
 def test_bearer_auth_middleware_blocks_unauthorized_and_allows_health() -> None:
     async def dummy_app(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": []})

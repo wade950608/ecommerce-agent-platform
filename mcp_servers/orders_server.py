@@ -173,6 +173,24 @@ def _connect(db_path: str | Path):
         conn.close()
 
 
+def _check_refund_eligibility(
+    order: dict[str, Any], already_refunded: bool = False, existing_refund_id: str | None = None
+) -> tuple[bool, str | None]:
+    """Authoritative server-side business rule check for 7-day return/refund eligibility."""
+    if already_refunded:
+        return False, f"已存在退款申請（{existing_refund_id}），不可重複申請退款"
+    if order["status"] != "delivered":
+        return False, f"訂單目前狀態為 {order['status']}（尚未到貨），不可辦理鑑賞期退款"
+    days = order.get("days_since_delivery")
+    if days is not None and int(days) > 7:
+        return False, f"已到貨 {days} 天，超過 7 天鑑賞期，不適用一般無條件退貨（若為商品瑕疵請改開客訴工單）"
+    if order["category"] == "生鮮食品":
+        return False, "生鮮食品依法不適用 7 天鑑賞期無條件退貨（若運送失溫或損毀請改開客訴工單）"
+    if order["category"] == "衛生與耗材" and bool(order["opened"]):
+        return False, "已拆封之個人衛生用品或消耗性濾材不適用 7 天鑑賞期退貨"
+    return True, None
+
+
 def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
     resolved_db = init_db(db_path)
     mcp = MCPServer(
@@ -222,6 +240,11 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
         data["found"] = True
         data["already_refunded"] = bool(refund_row)
         data["existing_refund_id"] = f"REF-{refund_row['id']:04d}" if refund_row else None
+        eligible, ineligible_reason = _check_refund_eligibility(
+            data, data["already_refunded"], data["existing_refund_id"]
+        )
+        data["refund_eligible"] = eligible
+        data["refund_ineligible_reason"] = ineligible_reason
         return data
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
@@ -285,7 +308,7 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
         normalized = order_id.strip().upper()
         with _connect(resolved_db) as conn:
             order = conn.execute(
-                "SELECT order_id, amount FROM orders WHERE order_id = ?", (normalized,)
+                "SELECT * FROM orders WHERE order_id = ?", (normalized,)
             ).fetchone()
             if not order:
                 raise ValueError(f"查無訂單 {normalized}，無法建立退款申請")
@@ -296,10 +319,12 @@ def create_orders_mcp(db_path: str | Path = DEFAULT_DB_PATH) -> MCPServer:
             existing = conn.execute(
                 "SELECT id FROM refund_requests WHERE order_id = ?", (normalized,)
             ).fetchone()
-            if existing:
-                raise ValueError(
-                    f"訂單 {normalized} 已存在退款申請（REF-{existing['id']:04d}），不可重複申請退款"
-                )
+            existing_id = f"REF-{existing['id']:04d}" if existing else None
+            eligible, ineligible_reason = _check_refund_eligibility(
+                dict(order), already_refunded=bool(existing), existing_refund_id=existing_id
+            )
+            if not eligible:
+                raise ValueError(f"訂單 {normalized} 不符合退款條件：{ineligible_reason}")
             now = datetime.now(UTC).isoformat()
             cur = conn.execute(
                 "INSERT INTO refund_requests (order_id, reason, amount, created_at) "

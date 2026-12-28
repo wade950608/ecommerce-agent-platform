@@ -347,15 +347,16 @@ class AgentHarness:
 
         called_tools = {t.tool for t in session.trace}
         user_msg = next((m["content"] for m in session.messages if m.get("role") == "user"), "")
-        already_refunded = any(
+        refund_ineligible = any(
             '"already_refunded": true' in str(m.get("content", "")).lower()
+            or '"refund_eligible": false' in str(m.get("content", "")).lower()
             for m in session.messages
             if m.get("role") == "tool"
         )
 
         # Catch small models describing a write tool in prose instead of emitting a real tool_call.
         if (
-            not already_refunded
+            not refund_ineligible
             and "mcp__create_refund_request" not in called_tools
             and (
                 "mcp__create_refund_request" in candidate_answer
